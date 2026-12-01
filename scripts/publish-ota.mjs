@@ -45,16 +45,25 @@ const signingCert = process.env.UNEX_OTA_SIGNING_CERT_SHA256;
 
 let jobId;
 
-function checkEnvironment() {
+function checkEnvironment(testOnly = false) {
   assert(
     process.env.GITHUB_REPOSITORY === REPO,
     'Repositório não autorizado'
   );
 
   assert(
-    token && bridgeToken && bridgeUrl && publishableKey,
-    'Configure GH_TOKEN, UNEX_OTA_BRIDGE_TOKEN, UNEX_OTA_BRIDGE_URL e UNEX_SUPABASE_PUBLISHABLE_KEY'
+    bridgeToken && bridgeUrl && publishableKey,
+    'Configure UNEX_OTA_BRIDGE_TOKEN, UNEX_OTA_BRIDGE_URL e UNEX_SUPABASE_PUBLISHABLE_KEY'
   );
+
+  assert(
+    bridgeUrl === `https://${PROJECT}.supabase.co/functions/v1/ota-github-bridge`,
+    'Endpoint de ponte não permitido'
+  );
+
+  if (testOnly) return;
+
+  assert(token, 'GH_TOKEN não configurado');
 
   assert(
     typeof packageName === 'string' &&
@@ -67,11 +76,6 @@ function checkEnvironment() {
     SHA_REGEX.test(signingCert.toLowerCase()),
     'Configure UNEX_OTA_SIGNING_CERT_SHA256 a partir do APK real'
   );
-
-  assert(
-    bridgeUrl === `https://${PROJECT}.supabase.co/functions/v1/ota-github-bridge`,
-    'Endpoint de ponte não permitido'
-  );
 }
 
 async function bridge(action, extra = {}) {
@@ -79,7 +83,7 @@ async function bridge(action, extra = {}) {
     method: 'POST',
     headers: {
       apikey: publishableKey,
-      authorization: `Bearer ${bridgeToken}`,
+      'X-Bridge-Token': bridgeToken,
       'content-type': 'application/json',
     },
     body: JSON.stringify({
@@ -507,7 +511,22 @@ async function commitManifest(newManifest, priorSha) {
 }
 
 async function run() {
-  checkEnvironment();
+  const testOnly = process.env.OTA_TEST_CONNECTION === 'true';
+  checkEnvironment(testOnly);
+
+  if (testOnly) {
+    const result = await bridge('ping');
+
+    assert(
+      result.ok === true &&
+      result.authenticated === true &&
+      result.service === 'ota-github-bridge',
+      'Supabase não confirmou a autenticação da ponte'
+    );
+
+    console.log('Conexão autenticada com Supabase confirmada.');
+    return;
+  }
 
   jobId = readJobId();
 
