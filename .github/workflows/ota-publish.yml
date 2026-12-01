@@ -54,7 +54,7 @@ jobs:
         with:
           node-version: '22'
 
-       - name: Disponibilizar ferramentas de validação Android
+      - name: Disponibilizar ferramentas de validação Android
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_connection != true }}
         shell: bash
         run: |
