@@ -1,3 +1,4 @@
+
 /**
  * OTA publisher for GitHub Actions. Public repository, but a private Owner-checked
  * Supabase bridge approves every job. No secret or APK is committed to Git.
@@ -14,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { validateManifest } from './validate-update.mjs';
 
 const REPO = 'unexplay0-crypto/unex_ota';
-const PROJECT = 'nuxgrazgpxoshewyruor';
+const PROJECT = 'iarqcnylrdfhxxyqdtiv';
 const BUCKET = 'unex-ota-staging';
 const MAX_APK = 52428800;
 const SHA_REGEX = /^[0-9a-f]{64}$/;
@@ -149,7 +150,7 @@ async function publishRelease(job, folder) {
   if (existing) {
     const asset = (existing.assets || []).find((x) => x.name === assetName);
     assert(asset && asset.size === job.apkSizeBytes && asset.digest === `sha256:${job.apkSha256}` && !existing.draft, 'Tag existente sem APK público idêntico; publicação manual precisa de reconciliação');
-    return expectedUrl;
+    return { apkUrl: expectedUrl, githubReleaseId: existing.id };
   }
   const apkPath = join(folder, assetName);
   await fetchApk(job, apkPath);
@@ -166,7 +167,7 @@ async function publishRelease(job, folder) {
   assert(asset && asset.size === job.apkSizeBytes && !created.draft, 'Asset da Release não confirmado');
   // GitHub API may omit digest temporarily. We have verified downloaded bytes before release.
   if (asset.digest) assert(asset.digest === `sha256:${job.apkSha256}`, 'Hash do asset publicado divergente');
-  return expectedUrl;
+  return { apkUrl: expectedUrl, githubReleaseId: created.id };
 }
 
 async function commitManifest(newManifest, priorSha) {
@@ -190,6 +191,7 @@ async function run() {
   let folder;
   try {
     let next;
+    let githubReleaseId = null;
     if (job.kind === 'policy') {
       assert(oldManifest.enabled, 'Não existe release para alterar a política');
       assert(job.minSupportedVersionCode <= oldManifest.latestVersionCode, 'Política acima da versão disponível');
@@ -199,7 +201,9 @@ async function run() {
         (oldManifest.enabled && job.versionCode === oldManifest.latestVersionCode && oldManifest.sha256 === job.apkSha256),
         'Nova versão deve ter versionCode maior que a anterior');
       folder = await mkdtemp(join(tmpdir(), 'unex-ota-'));
-      const apkUrl = await publishRelease(job, folder);
+      const published = await publishRelease(job, folder);
+      githubReleaseId = published.githubReleaseId;
+      const apkUrl = published.apkUrl;
       next = {
         schemaVersion: 1, enabled: true,
         latestVersionCode: job.versionCode,
@@ -212,10 +216,14 @@ async function run() {
       };
     }
     await commitManifest(next, sha);
-    await bridge('complete', { kind: job.kind, manifestVersionCode: next.latestVersionCode });
+    await bridge('complete', {
+      kind: job.kind,
+      manifestVersionCode: next.latestVersionCode,
+      ...(job.kind === 'publish' ? { githubReleaseId } : {}),
+    });
     console.log(`OTA ${job.kind} publicado para versionCode ${next.latestVersionCode}.`);
   } catch (error) {
-    try { await bridge('fail', { error: 'Falha durante publicação; verificar GitHub Actions' }); } catch {}
+    try { await bridge('fail', { failureCode: 'workflow_failed' }); } catch {}
     throw error;
   } finally {
     if (folder) await rm(folder, { recursive: true, force: true });
