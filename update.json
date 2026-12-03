@@ -3,7 +3,7 @@
   "enabled": true,
   "latestVersionCode": 96,
   "latestVersionName": "1.41.1",
-  "minSupportedVersionCode": 0,
+  "minSupportedVersionCode": 1,
   "apkUrl": "https://github.com/unexplay0-crypto/unex_ota/releases/download/v1.41.1/unex-play-v1.41.1.apk",
   "sha256": "08663ce52de52a43a7d2c87c2d51eedf3c412d06156b943c40931d9ee86ab522",
   "apkSizeBytes": 24383262,
