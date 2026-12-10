@@ -101,3 +101,13 @@ test('arquivo acima do limite é rejeitado', () => {
     })
   );
 });
+
+test('manifesto publicado rejeita versão mínima zero para compatibilidade Android', () => {
+  assert.throws(() =>
+    validateManifest({ ...validPublished, minSupportedVersionCode: 0 })
+  );
+});
+
+test('manifesto opcional com mínimo positivo é válido para Android', () => {
+  assert.equal(validateManifest({ ...validPublished, minSupportedVersionCode: 1 }), true);
+});
