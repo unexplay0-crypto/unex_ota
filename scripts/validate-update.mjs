@@ -24,7 +24,7 @@ export function validateManifest(m) {
     return true;
   }
   assert(m.latestVersionCode > 0, 'Versão publicada deve ser positiva');
-  assert(m.minSupportedVersionCode <= m.latestVersionCode, 'minSupportedVersionCode maior que última versão');
+  assert(m.minSupportedVersionCode >= 1 && m.minSupportedVersionCode <= m.latestVersionCode, 'minSupportedVersionCode deve estar entre 1 e a última versão');
   assert(isVersion(m.latestVersionName), 'latestVersionName inválido');
   assert(typeof m.sha256 === 'string' && /^[0-9a-f]{64}$/.test(m.sha256), 'SHA-256 inválido');
   assert(Number.isSafeInteger(m.apkSizeBytes) && m.apkSizeBytes >= 1024 && m.apkSizeBytes <= 52428800, 'Tamanho do APK inválido');
