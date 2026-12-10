@@ -199,7 +199,9 @@ function checkPayload(job) {
   }
 
   assert(
-    isCode(job.minSupportedVersionCode),
+    Number.isSafeInteger(job.minSupportedVersionCode) &&
+    job.minSupportedVersionCode >= 1 &&
+    job.minSupportedVersionCode <= 2100000000,
     'Política minSupportedVersionCode inválida'
   );
 
