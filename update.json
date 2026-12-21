@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "enabled": true,
-  "latestVersionCode": 118,
-  "latestVersionName": "1.44.3",
+  "latestVersionCode": 128,
+  "latestVersionName": "1.44.13",
   "minSupportedVersionCode": 1,
-  "apkUrl": "https://github.com/unexplay0-crypto/unex_ota/releases/download/v1.44.3/unex-play-v1.44.3.apk",
-  "sha256": "41b6faac89ab5c66d0adba285e5928164bce0ce0423b359bbd0db9d18e266a2e",
-  "apkSizeBytes": 24637390,
+  "apkUrl": "https://github.com/unexplay0-crypto/unex_ota/releases/download/v1.44.13/unex-play-v1.44.13.apk",
+  "sha256": "4672ced038b0f3471542f5e5e32f9098c53aabf6d1a606acebbc16ca1088f7e4",
+  "apkSizeBytes": 21780129,
   "releaseNotes": "",
-  "publishedAt": "2026-12-12T16:26:50.282Z"
+  "publishedAt": "2026-12-21T18:45:31.837Z"
 }
